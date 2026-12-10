@@ -6,7 +6,7 @@ import { useConcert } from "@/lib/site-concerts";
 import { localized } from "@/lib/site-items";
 import { useLanguage } from "@/lib/i18n";
 import { useSiteImage } from "@/lib/site-images";
-import { ARTIST, breadcrumbs, langFromMatches, langUrl, pageSeo, personLd, rootLoaderData, seoHead } from "@/lib/seo";
+import { ARTIST, breadcrumbs, concertStartDate, langFromMatches, langUrl, pageSeo, personLd, rootLoaderData, seoHead } from "@/lib/seo";
 import { mergeConcerts, type ConcertOverride } from "@/lib/site-concerts";
 
 export const Route = createFileRoute("/concerts/$slug")({
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/concerts/$slug")({
     const when = `${concert.day} ${concert.month} ${concert.year}`;
     const description =
       localized(text, "description", lang).slice(0, 155) || `${concert.title}: ${when}, ${concert.venue}, ${concert.city}.`;
-    const date = new Date(`${concert.month} ${concert.day}, ${concert.year}`);
+    const startDate = concertStartDate(concert);
     return seoHead({
       path,
       lang,
@@ -32,7 +32,7 @@ export const Route = createFileRoute("/concerts/$slug")({
         {
           "@type": "MusicEvent",
           name: concert.title,
-          ...(Number.isNaN(date.getTime()) ? {} : { startDate: date.toISOString().slice(0, 10) }),
+          ...(startDate ? { startDate } : {}),
           eventStatus: "https://schema.org/EventScheduled",
           eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
           location: { "@type": "Place", name: concert.venue, address: concert.city },

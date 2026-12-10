@@ -6,10 +6,15 @@ import { Reveal } from "@/components/site/Reveal";
 import { localized, useVideoEntries } from "@/lib/site-items";
 import { useLanguage } from "@/lib/i18n";
 import { useSiteImage } from "@/lib/site-images";
-import { langFromMatches, pageHead } from "@/lib/seo";
+import { langFromMatches, pageHead, rootLoaderData, videoListLd } from "@/lib/seo";
+import { merge, type ItemOverride } from "@/lib/site-items";
 
 export const Route = createFileRoute("/music/improvisations")({
-  head: ({ matches }) => pageHead("improvisations", "/music/improvisations", langFromMatches(matches)),
+  head: ({ matches }) => {
+    const lang = langFromMatches(matches);
+    const items = merge("improvisation", rootLoaderData<{ items: ItemOverride[] }>(matches)?.items ?? []);
+    return pageHead("improvisations", "/music/improvisations", lang, { jsonLd: videoListLd(items, lang) });
+  },
   component: ImprovisationsPage,
 });
 

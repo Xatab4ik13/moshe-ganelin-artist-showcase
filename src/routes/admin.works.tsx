@@ -54,6 +54,12 @@ function AdminWorks() {
             placeholder: "dQw4w9WgXcQ",
           },
           {
+            name: "uploadDate",
+            label: "Дата публикации видео",
+            hint: "Необязательно. Формат ГГГГ-ММ-ДД, как на YouTube. Нужна Google для показа видео в поиске.",
+            placeholder: "2024-05-17",
+          },
+          {
             name: "description",
             label: "Описание сочинения — EN (английский)",
             hint: "Необязательно. Показывается на странице сочинения вместо примерного текста.",

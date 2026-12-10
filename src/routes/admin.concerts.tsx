@@ -67,6 +67,8 @@ const emptyForm: FormState = {
 
 const sameEn = "Если пусто — будет английский текст.";
 const extraFields: { name: string; label: string; hint?: string; textarea: boolean }[] = [
+  { name: "isoDate", label: "Точная дата для Google", hint: "Необязательно. Формат ГГГГ-ММ-ДД, например 2027-03-14. Если пусто — берётся из полей даты выше.", textarea: false },
+  { name: "startTime", label: "Время начала", hint: "Необязательно. Формат ЧЧ:ММ, например 19:30.", textarea: false },
   { name: "description_es", label: "Описание концерта — ES (испанский)", hint: sameEn, textarea: true },
   { name: "description_pt", label: "Описание концерта — POR (португальский)", hint: sameEn, textarea: true },
   { name: "programme", label: "Программа (Programme) — EN", hint: "Каждое произведение можно писать с новой строки.", textarea: true },

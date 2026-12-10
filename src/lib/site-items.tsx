@@ -251,6 +251,7 @@ export type SiteWork = {
   quoteEs?: string | undefined;
   quotePt?: string | undefined;
   quoteSource?: string | undefined;
+  uploadDate?: string | undefined;
 };
 
 function toWork(item: SiteItem): SiteWork {
@@ -273,6 +274,7 @@ function toWork(item: SiteItem): SiteWork {
     quoteEs: item.data["quote_es"] || undefined,
     quotePt: item.data["quote_pt"] || undefined,
     quoteSource: item.data["quoteSource"] || undefined,
+    uploadDate: item.data["uploadDate"] || undefined,
   };
 }
 

@@ -7,10 +7,15 @@ import { youtubeChannelUrl } from "@/lib/site-data";
 import { useVideos } from "@/lib/site-items";
 import { useLanguage } from "@/lib/i18n";
 import { useSiteImage } from "@/lib/site-images";
-import { langFromMatches, pageHead } from "@/lib/seo";
+import { langFromMatches, pageHead, rootLoaderData, videoListLd } from "@/lib/seo";
+import { merge, type ItemOverride } from "@/lib/site-items";
 
 export const Route = createFileRoute("/music/concerts")({
-  head: ({ matches }) => pageHead("musicConcerts", "/music/concerts", langFromMatches(matches)),
+  head: ({ matches }) => {
+    const lang = langFromMatches(matches);
+    const items = merge("video", rootLoaderData<{ items: ItemOverride[] }>(matches)?.items ?? []);
+    return pageHead("musicConcerts", "/music/concerts", lang, { jsonLd: videoListLd(items, lang) });
+  },
   component: ConcertVideoPage,
 });
 

@@ -23,7 +23,7 @@ export const Route = createFileRoute("/music/transcriptions/$id")({
       description,
       ...(videoId ? { image: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` } : {}),
       jsonLd: [
-        ...(videoId ? [videoLd(videoId, title, description)] : []),
+        ...(videoId ? [videoLd(videoId, title, description, item.data["uploadDate"])] : []),
         breadcrumbs(lang, [
           { name: ARTIST, path: "/" },
           { name: pageSeo.transcriptions.title[lang].split(" — ")[0] ?? "Transcriptions", path: "/music/transcriptions" },

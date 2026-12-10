@@ -40,7 +40,7 @@ export const Route = createFileRoute("/music/works/$slug")({
           ...(work.year ? { dateCreated: work.year } : {}),
           ...(work.scoring ? { musicalInstrument: work.scoring } : {}),
         },
-        ...(work.videoId ? [videoLd(work.videoId, name, description)] : []),
+        ...(work.videoId ? [videoLd(work.videoId, name, description, loaderData.work.uploadDate)] : []),
         breadcrumbs(lang, [
           { name: ARTIST, path: "/" },
           { name: pageSeo.music.title[lang].split(" — ")[0] ?? "Compositions", path: "/music" },

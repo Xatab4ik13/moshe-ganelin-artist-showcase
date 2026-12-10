@@ -231,8 +231,10 @@ export const personLd = {
   sameAs: ["https://www.youtube.com/@mosheganelin"],
 };
 
-export function videoLd(videoId: string, name: string, description: string): object {
+export function videoLd(videoId: string, name: string, description: string, uploadDate?: string): object {
+  const date = (uploadDate ?? "").trim();
   return {
+    ...(/^\d{4}-\d{2}-\d{2}$/.test(date) ? { uploadDate: date } : {}),
     "@type": "VideoObject",
     name,
     description: description || name,
@@ -245,4 +247,32 @@ export function videoLd(videoId: string, name: string, description: string): obj
 /** Данные корневого загрузчика (тексты, концерты, записи) для head() дочерних страниц. */
 export function rootLoaderData<T>(matches: readonly { routeId?: unknown; loaderData?: unknown }[]): T | undefined {
   return matches.find((match) => match.routeId === "__root__")?.loaderData as T | undefined;
+}
+
+/** Дата начала концерта для schema.org: точная дата из панели, иначе из полей день/месяц/год; время — если указано. */
+export function concertStartDate(c: { day: string; month: string; year: string; extra: Record<string, string> }): string | undefined {
+  const iso = (c.extra["isoDate"] ?? "").trim();
+  let date = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso : "";
+  if (!date) {
+    const parsed = new Date(`${c.month} ${c.day}, ${c.year} 12:00 UTC`);
+    if (Number.isNaN(parsed.getTime())) return undefined;
+    date = parsed.toISOString().slice(0, 10);
+  }
+  const time = (c.extra["startTime"] ?? "").trim();
+  return /^\d{1,2}:\d{2}$/.test(time) ? `${date}T${time.padStart(5, "0")}` : date;
+}
+
+/** VideoObject для каждой записи с кодом YouTube (списки видео). */
+export function videoListLd(items: { data: Record<string, string> }[], lang: SeoLang): object[] {
+  return items
+    .filter((item) => (item.data["videoId"] ?? "").trim())
+    .map((item) => {
+      const desc = lang === "en" ? "" : (item.data[`description_${lang}`] ?? "").trim();
+      return videoLd(
+        (item.data["videoId"] ?? "").trim(),
+        item.data["title"] ?? "",
+        desc || (item.data["description"] ?? ""),
+        item.data["uploadDate"],
+      );
+    });
 }
