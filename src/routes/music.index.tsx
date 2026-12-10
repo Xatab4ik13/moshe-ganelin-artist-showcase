@@ -7,19 +7,10 @@ import { type WorkCategoryId } from "@/lib/site-data";
 import { useLanguage, type DictKey } from "@/lib/i18n";
 import { useSiteImage } from "@/lib/site-images";
 import { useWorkGroups } from "@/lib/site-items";
+import { langFromMatches, pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/music/")({
-  head: () => ({
-    meta: [
-      { title: "Ganelin's music — Moshe Ariel Ganelin" },
-      { name: "description", content: "Works by Moshe Ariel Ganelin: symphonic, organ, vocal, choir and chamber music." },
-      { property: "og:title", content: "Ganelin's music — Moshe Ariel Ganelin" },
-      { property: "og:description", content: "List of works: symphonic, organ, vocal, choir and chamber music." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [{ rel: "canonical", href: "https://moshearielganelin.com/music" }],
-  }),
+  head: ({ matches }) => pageHead("music", "/music", langFromMatches(matches), { image: "/media/moshe-organ-wide.webp" }),
   component: MusicIndexPage,
 });
 

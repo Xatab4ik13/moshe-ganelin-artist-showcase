@@ -6,19 +6,10 @@ import { Reveal } from "@/components/site/Reveal";
 import { localized, useVideoEntries } from "@/lib/site-items";
 import { useLanguage } from "@/lib/i18n";
 import { useSiteImage } from "@/lib/site-images";
+import { langFromMatches, pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/music/improvisations")({
-  head: () => ({
-    meta: [
-      { title: "Improvisations — Moshe Ariel Ganelin" },
-      { name: "description", content: "Organ and piano improvisations by Moshe Ariel Ganelin." },
-      { property: "og:title", content: "Improvisations — Moshe Ariel Ganelin" },
-      { property: "og:description", content: "Organ and piano improvisations." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [{ rel: "canonical", href: "https://moshearielganelin.com/music/improvisations" }],
-  }),
+  head: ({ matches }) => pageHead("improvisations", "/music/improvisations", langFromMatches(matches)),
   component: ImprovisationsPage,
 });
 

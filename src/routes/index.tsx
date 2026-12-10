@@ -15,21 +15,10 @@ import { useLanguage } from "@/lib/i18n";
 import { useSiteImage } from "@/lib/site-images";
 import heroVideoAsset from "@/assets/hero-reger.mp4.asset.json";
 import heroVideoLightAsset from "@/assets/hero-reger-light.mp4.asset.json";
-
+import { langFromMatches, pageHead, personLd } from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "Moshe Ariel Ganelin — official website" },
-      { name: "description", content: "Official website of Moshe Ariel Ganelin: concerts, music, poetry and photographs." },
-      { property: "og:title", content: "Moshe Ariel Ganelin — official website" },
-      { property: "og:description", content: "Concerts, music, poetry and publications of Moshe Ariel Ganelin." },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://moshearielganelin.com/" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [{ rel: "canonical", href: "https://moshearielganelin.com/" }],
-  }),
+  head: ({ matches }) => pageHead("home", "/", langFromMatches(matches), { jsonLd: [personLd] }),
   component: Index,
 });
 

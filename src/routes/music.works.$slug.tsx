@@ -6,6 +6,7 @@ import { Reveal } from "@/components/site/Reveal";
 import { getItemOverrides } from "@/lib/items.functions";
 import { worksFrom, workTitle } from "@/lib/site-items";
 import { useLanguage } from "@/lib/i18n";
+import { ARTIST, breadcrumbs, langFromMatches, pageSeo, personLd, seoHead, videoLd } from "@/lib/seo";
 
 export const Route = createFileRoute("/music/works/$slug")({
   loader: async ({ params }) => {
@@ -14,21 +15,39 @@ export const Route = createFileRoute("/music/works/$slug")({
     if (!work) throw notFound();
     return { work };
   },
-  head: ({ loaderData }) => {
-    if (!loaderData) {
-      return { meta: [{ title: "Not found — Moshe Ariel Ganelin" }, { name: "robots", content: "noindex" }] };
-    }
-    const title = `${loaderData.work.title} — Moshe Ariel Ganelin`;
-    return {
-      meta: [
-        { title },
-        { name: "description", content: `${loaderData.work.title} (${loaderData.work.year}) by Moshe Ariel Ganelin.` },
-        { property: "og:title", content: title },
-        { property: "og:description", content: `${loaderData.work.title} (${loaderData.work.year})` },
-        { property: "og:type", content: "article" },
-        { name: "twitter:card", content: "summary_large_image" },
+  head: ({ loaderData, matches, params }) => {
+    const lang = langFromMatches(matches);
+    const path = `/music/works/${params.slug}`;
+    if (!loaderData) return seoHead({ path, lang, title: `Not found — ${ARTIST}`, description: "", noindex: true });
+    const work = loaderData.work;
+    const name = workTitle(work, lang);
+    const descriptionText = lang === "es" ? work.descriptionEs : lang === "pt" ? work.descriptionPt : undefined;
+    const description =
+      (descriptionText || work.description || "").slice(0, 155) ||
+      `${name}${work.year ? ` (${work.year})` : ""}${work.scoring ? `, ${work.scoring}` : ""} — ${ARTIST}.`;
+    return seoHead({
+      path,
+      lang,
+      type: "article",
+      title: `${name}${work.year ? ` (${work.year})` : ""} — ${ARTIST}`,
+      description,
+      ...(work.videoId ? { image: `https://i.ytimg.com/vi/${work.videoId}/hqdefault.jpg` } : {}),
+      jsonLd: [
+        {
+          "@type": "MusicComposition",
+          name,
+          composer: personLd,
+          ...(work.year ? { dateCreated: work.year } : {}),
+          ...(work.scoring ? { musicalInstrument: work.scoring } : {}),
+        },
+        ...(work.videoId ? [videoLd(work.videoId, name, description)] : []),
+        breadcrumbs(lang, [
+          { name: ARTIST, path: "/" },
+          { name: pageSeo.music.title[lang].split(" — ")[0] ?? "Compositions", path: "/music" },
+          { name, path },
+        ]),
       ],
-    };
+    });
   },
   notFoundComponent: WorkNotFound,
   component: WorkPage,

@@ -6,18 +6,50 @@ import { useConcert } from "@/lib/site-concerts";
 import { localized } from "@/lib/site-items";
 import { useLanguage } from "@/lib/i18n";
 import { useSiteImage } from "@/lib/site-images";
+import { ARTIST, breadcrumbs, langFromMatches, langUrl, pageSeo, personLd, rootLoaderData, seoHead } from "@/lib/seo";
+import { mergeConcerts, type ConcertOverride } from "@/lib/site-concerts";
 
 export const Route = createFileRoute("/concerts/$slug")({
-  head: () => ({
-    meta: [
-      { title: "Concert — Moshe Ariel Ganelin" },
-      { name: "description", content: "Details of a concert by Moshe Ariel Ganelin: date, venue, programme and video." },
-      { property: "og:title", content: "Concert — Moshe Ariel Ganelin" },
-      { property: "og:description", content: "Date, venue, programme and video of the concert." },
-      { property: "og:type", content: "article" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: ({ matches, params }) => {
+    const lang = langFromMatches(matches);
+    const root = rootLoaderData<{ concerts: ConcertOverride[] }>(matches);
+    const concert = mergeConcerts(root?.concerts ?? []).all.find((item) => item.slug === params.slug);
+    const path = `/concerts/${params.slug}`;
+    if (!concert) return seoHead({ path, lang, title: `Concert — ${ARTIST}`, description: "", noindex: true });
+    const text = { ...concert.extra, description: concert.description ?? "" };
+    const when = `${concert.day} ${concert.month} ${concert.year}`;
+    const description =
+      localized(text, "description", lang).slice(0, 155) || `${concert.title}: ${when}, ${concert.venue}, ${concert.city}.`;
+    const date = new Date(`${concert.month} ${concert.day}, ${concert.year}`);
+    return seoHead({
+      path,
+      lang,
+      type: "article",
+      title: `${concert.title} — ${concert.city}, ${when} — ${ARTIST}`,
+      description,
+      image: concert.image,
+      jsonLd: [
+        {
+          "@type": "MusicEvent",
+          name: concert.title,
+          ...(Number.isNaN(date.getTime()) ? {} : { startDate: date.toISOString().slice(0, 10) }),
+          eventStatus: "https://schema.org/EventScheduled",
+          eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+          location: { "@type": "Place", name: concert.venue, address: concert.city },
+          performer: personLd,
+          url: langUrl(path, lang),
+          ...((concert.extra["ticketsUrl"] ?? "").trim()
+            ? { offers: { "@type": "Offer", url: (concert.extra["ticketsUrl"] ?? "").trim() } }
+            : {}),
+        },
+        breadcrumbs(lang, [
+          { name: ARTIST, path: "/" },
+          { name: pageSeo.concerts.title[lang].split(" — ")[0] ?? "Concerts", path: "/concerts" },
+          { name: concert.title, path },
+        ]),
+      ],
+    });
+  },
   component: ConcertPage,
 });
 

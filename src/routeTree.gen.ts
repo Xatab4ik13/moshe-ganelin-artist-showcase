@@ -15,6 +15,7 @@ import { Route as ContactsRouteImport } from './routes/contacts'
 import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as MusicRouteImport } from './routes/music'
 import { Route as PoetryRouteImport } from './routes/poetry'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminBiographyRouteImport } from './routes/admin.biography'
 import { Route as AdminConcertsRouteImport } from './routes/admin.concerts'
@@ -69,6 +70,11 @@ const MusicRoute = MusicRouteImport.update({
 const PoetryRoute = PoetryRouteImport.update({
   id: '/poetry',
   path: '/poetry',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -205,6 +211,7 @@ export interface FileRoutesByFullPath {
   '/gallery': typeof GalleryRoute
   '/music': typeof MusicRouteWithChildren
   '/poetry': typeof PoetryRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/biography': typeof AdminBiographyRoute
   '/admin/concerts': typeof AdminConcertsRoute
   '/admin/contacts': typeof AdminContactsRoute
@@ -237,6 +244,7 @@ export interface FileRoutesByTo {
   '/contacts': typeof ContactsRoute
   '/gallery': typeof GalleryRoute
   '/poetry': typeof PoetryRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/biography': typeof AdminBiographyRoute
   '/admin/concerts': typeof AdminConcertsRoute
   '/admin/contacts': typeof AdminContactsRoute
@@ -271,6 +279,7 @@ export interface FileRoutesById {
   '/gallery': typeof GalleryRoute
   '/music': typeof MusicRouteWithChildren
   '/poetry': typeof PoetryRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/biography': typeof AdminBiographyRoute
   '/admin/concerts': typeof AdminConcertsRoute
   '/admin/contacts': typeof AdminContactsRoute
@@ -306,6 +315,7 @@ export interface FileRouteTypes {
     | '/gallery'
     | '/music'
     | '/poetry'
+    | '/sitemap.xml'
     | '/admin/biography'
     | '/admin/concerts'
     | '/admin/contacts'
@@ -338,6 +348,7 @@ export interface FileRouteTypes {
     | '/contacts'
     | '/gallery'
     | '/poetry'
+    | '/sitemap.xml'
     | '/admin/biography'
     | '/admin/concerts'
     | '/admin/contacts'
@@ -371,6 +382,7 @@ export interface FileRouteTypes {
     | '/gallery'
     | '/music'
     | '/poetry'
+    | '/sitemap.xml'
     | '/admin/biography'
     | '/admin/concerts'
     | '/admin/contacts'
@@ -405,6 +417,7 @@ export interface RootRouteChildren {
   GalleryRoute: typeof GalleryRoute
   MusicRoute: typeof MusicRouteWithChildren
   PoetryRoute: typeof PoetryRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   AdminBiographyRoute: typeof AdminBiographyRoute
   AdminConcertsRoute: typeof AdminConcertsRoute
   AdminContactsRoute: typeof AdminContactsRoute
@@ -468,6 +481,13 @@ declare module '@tanstack/react-router' {
       path: '/poetry'
       fullPath: '/poetry'
       preLoaderRoute: typeof PoetryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
@@ -675,6 +695,7 @@ const rootRouteChildren: RootRouteChildren = {
   GalleryRoute: GalleryRoute,
   MusicRoute: MusicRouteWithChildren,
   PoetryRoute: PoetryRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   AdminBiographyRoute: AdminBiographyRoute,
   AdminConcertsRoute: AdminConcertsRoute,
   AdminContactsRoute: AdminContactsRoute,

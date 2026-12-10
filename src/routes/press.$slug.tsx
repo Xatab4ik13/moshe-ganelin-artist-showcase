@@ -2,21 +2,43 @@ import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 
 import { PageShell } from "@/components/site/PageShell";
 import { Reveal } from "@/components/site/Reveal";
-import { localized, usePress } from "@/lib/site-items";
+import { localized, usePress, merge, type ItemOverride } from "@/lib/site-items";
 import { useLanguage } from "@/lib/i18n";
 import { useSiteImage } from "@/lib/site-images";
+import { ARTIST, breadcrumbs, langFromMatches, pageSeo, personLd, rootLoaderData, seoHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/press/$slug")({
-  head: () => ({
-    meta: [
-      { title: "Press article — Moshe Ariel Ganelin" },
-      { name: "description", content: "A press article, review or interview about Moshe Ariel Ganelin." },
-      { property: "og:title", content: "Press article — Moshe Ariel Ganelin" },
-      { property: "og:description", content: "A press article, review or interview." },
-      { property: "og:type", content: "article" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: ({ matches, params }) => {
+    const lang = langFromMatches(matches);
+    const root = rootLoaderData<{ items: ItemOverride[] }>(matches);
+    const item = merge("press", root?.items ?? []).find((entry) => entry.slug === params.slug);
+    const path = `/press/${params.slug}`;
+    if (!item) return seoHead({ path, lang, title: `Press — ${ARTIST}`, description: "", noindex: true });
+    const title = item.data["title"] ?? "";
+    const outlet = item.data["outlet"] ?? "";
+    const description = (localized(item.data, "quote", lang) || localized(item.data, "body", lang)).slice(0, 155);
+    return seoHead({
+      path,
+      lang,
+      type: "article",
+      title: `${title}${outlet ? ` — ${outlet}` : ""} — ${ARTIST}`,
+      description: description || `${title} — ${outlet}`,
+      jsonLd: [
+        {
+          "@type": "Article",
+          headline: title,
+          about: personLd,
+          ...(outlet ? { publisher: { "@type": "Organization", name: outlet } } : {}),
+          ...(item.data["url"] ? { isBasedOn: item.data["url"] } : {}),
+        },
+        breadcrumbs(lang, [
+          { name: ARTIST, path: "/" },
+          { name: pageSeo.press.title[lang].split(" — ")[0] ?? "Press", path: "/press" },
+          { name: title, path },
+        ]),
+      ],
+    });
+  },
   component: PressArticlePage,
 });
 

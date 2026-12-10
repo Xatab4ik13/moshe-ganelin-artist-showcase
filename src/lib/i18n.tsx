@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { useNavigate, useRouterState } from "@tanstack/react-router";
 
 export type Lang = "en" | "es" | "pt";
 
@@ -457,17 +458,33 @@ export function LanguageProvider({
   children: ReactNode;
   overrides?: TextOverrides;
 }) {
-  const [lang, setLangState] = useState<Lang>("en");
-
+  const [storedLang, setLangState] = useState<Lang>("en");
+  // Язык из адреса (?lang=es / ?lang=pt) главнее сохранённого: так у каждой языковой версии свой адрес.
+  const urlLang = useRouterState({
+    select: (s) => String((s.location.search as Record<string, unknown>)["lang"] ?? ""),
+  });
+  const navigate = useNavigate();
+  const lang: Lang = urlLang === "es" || urlLang === "pt" ? urlLang : urlLang === "en" ? "en" : storedLang;
 
   useEffect(() => {
     const stored = window.localStorage.getItem("mg-lang");
     if (stored === "en" || stored === "es" || stored === "pt") setLangState(stored);
   }, []);
 
+  useEffect(() => {
+    if (urlLang === "en" || urlLang === "es" || urlLang === "pt") window.localStorage.setItem("mg-lang", urlLang);
+  }, [urlLang]);
+
   const setLang = (next: Lang) => {
     setLangState(next);
     window.localStorage.setItem("mg-lang", next);
+    void navigate({
+      to: ".",
+      search: ((prev: Record<string, unknown>) => ({ ...prev, lang: next === "en" ? undefined : next })) as never,
+      hash: (h) => h ?? "",
+      replace: true,
+      resetScroll: false,
+    });
   };
 
   useEffect(() => {

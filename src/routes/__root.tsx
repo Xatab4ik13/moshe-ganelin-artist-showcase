@@ -20,6 +20,7 @@ import { getConcertOverrides } from "@/lib/concerts.functions";
 import { ConcertsProvider } from "@/lib/site-concerts";
 import { getItemOverrides } from "@/lib/items.functions";
 import { ItemsProvider } from "@/lib/site-items";
+import { ARTIST, SITE_URL, parseLang, personLd } from "@/lib/seo";
 
 function NotFoundComponent() {
   return (
@@ -80,7 +81,23 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  validateSearch: (search: Record<string, unknown>): { lang?: "es" | "pt" } => {
+    const lang = search["lang"];
+    return lang === "es" || lang === "pt" ? { lang } : {};
+  },
   head: () => ({
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@graph": [
+            personLd,
+            { "@type": "WebSite", "@id": `${SITE_URL}/#website`, url: SITE_URL, name: ARTIST, inLanguage: ["en", "es", "pt"] },
+          ],
+        }),
+      },
+    ],
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
@@ -123,8 +140,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const lang = useRouterState({ select: (s) => parseLang((s.location.search as Record<string, unknown>)["lang"]) });
   return (
-    <html lang="en">
+    <html lang={lang}>
       <head>
         <HeadContent />
       </head>

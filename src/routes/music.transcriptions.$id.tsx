@@ -2,20 +2,36 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 
 import { PageShell, Placeholder } from "@/components/site/PageShell";
 import { Reveal } from "@/components/site/Reveal";
-import { localized, useVideoEntries } from "@/lib/site-items";
+import { localized, useVideoEntries, merge, type ItemOverride } from "@/lib/site-items";
 import { useLanguage } from "@/lib/i18n";
+import { ARTIST, breadcrumbs, langFromMatches, pageSeo, rootLoaderData, seoHead, videoLd } from "@/lib/seo";
 
 export const Route = createFileRoute("/music/transcriptions/$id")({
-  head: () => ({
-    meta: [
-      { title: "Transcription — Moshe Ariel Ganelin" },
-      { name: "description", content: "A transcription for organ or piano performed by Moshe Ariel Ganelin." },
-      { property: "og:title", content: "Transcription — Moshe Ariel Ganelin" },
-      { property: "og:description", content: "A transcription for organ or piano." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: ({ matches, params }) => {
+    const lang = langFromMatches(matches);
+    const root = rootLoaderData<{ items: ItemOverride[] }>(matches);
+    const item = merge("transcription", root?.items ?? []).find((entry) => entry.slug === params.id);
+    const path = `/music/transcriptions/${params.id}`;
+    if (!item) return seoHead({ path, lang, title: `Transcription — ${ARTIST}`, description: "", noindex: true });
+    const title = item.data["title"] ?? "";
+    const videoId = (item.data["videoId"] ?? "").trim();
+    const description = localized(item.data, "description", lang).slice(0, 155) || pageSeo.transcriptions.description[lang];
+    return seoHead({
+      path,
+      lang,
+      title: `${title} — ${pageSeo.transcriptions.title[lang]}`,
+      description,
+      ...(videoId ? { image: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` } : {}),
+      jsonLd: [
+        ...(videoId ? [videoLd(videoId, title, description)] : []),
+        breadcrumbs(lang, [
+          { name: ARTIST, path: "/" },
+          { name: pageSeo.transcriptions.title[lang].split(" — ")[0] ?? "Transcriptions", path: "/music/transcriptions" },
+          { name: title, path },
+        ]),
+      ],
+    });
+  },
   component: TranscriptionPage,
 });
 

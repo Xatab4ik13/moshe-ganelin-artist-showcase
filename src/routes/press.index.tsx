@@ -6,19 +6,10 @@ import { Reveal } from "@/components/site/Reveal";
 import { localized, usePress } from "@/lib/site-items";
 import { useLanguage } from "@/lib/i18n";
 import { useSiteImage } from "@/lib/site-images";
+import { langFromMatches, pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/press/")({
-  head: () => ({
-    meta: [
-      { title: "Press — Moshe Ariel Ganelin" },
-      { name: "description", content: "Reviews, interviews and press materials about Moshe Ariel Ganelin." },
-      { property: "og:title", content: "Press — Moshe Ariel Ganelin" },
-      { property: "og:description", content: "Reviews, interviews and press materials." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [{ rel: "canonical", href: "https://moshearielganelin.com/press" }],
-  }),
+  head: ({ matches }) => pageHead("press", "/press", langFromMatches(matches)),
   component: PressPage,
 });
 

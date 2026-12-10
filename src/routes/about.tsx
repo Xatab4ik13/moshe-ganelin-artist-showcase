@@ -6,19 +6,10 @@ import { Reveal } from "@/components/site/Reveal";
 import { localized, usePublications } from "@/lib/site-items";
 import { useLanguage } from "@/lib/i18n";
 import { useSiteImages } from "@/lib/site-images";
+import { langFromMatches, pageHead, personLd } from "@/lib/seo";
 
 export const Route = createFileRoute("/about")({
-  head: () => ({
-    meta: [
-      { title: "About — Moshe Ariel Ganelin" },
-      { name: "description", content: "Biography of Moshe Ariel Ganelin: composer, organist and pianist." },
-      { property: "og:title", content: "About — Moshe Ariel Ganelin" },
-      { property: "og:description", content: "Biography of Moshe Ariel Ganelin: composer, organist and pianist." },
-      { property: "og:type", content: "profile" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [{ rel: "canonical", href: "https://moshearielganelin.com/about" }],
-  }),
+  head: ({ matches }) => pageHead("about", "/about", langFromMatches(matches), { type: "profile", image: "/media/moshe-hero.webp", jsonLd: [{ "@type": "ProfilePage", mainEntity: personLd }] }),
   component: AboutPage,
 });
 

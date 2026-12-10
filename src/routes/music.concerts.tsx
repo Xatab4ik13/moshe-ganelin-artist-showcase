@@ -7,19 +7,10 @@ import { youtubeChannelUrl } from "@/lib/site-data";
 import { useVideos } from "@/lib/site-items";
 import { useLanguage } from "@/lib/i18n";
 import { useSiteImage } from "@/lib/site-images";
+import { langFromMatches, pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/music/concerts")({
-  head: () => ({
-    meta: [
-      { title: "Concert videos — Moshe Ariel Ganelin" },
-      { name: "description", content: "Concert recordings and live streams of Moshe Ariel Ganelin." },
-      { property: "og:title", content: "Concert videos — Moshe Ariel Ganelin" },
-      { property: "og:description", content: "Concert recordings and live streams." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [{ rel: "canonical", href: "https://moshearielganelin.com/music/concerts" }],
-  }),
+  head: ({ matches }) => pageHead("musicConcerts", "/music/concerts", langFromMatches(matches)),
   component: ConcertVideoPage,
 });
 

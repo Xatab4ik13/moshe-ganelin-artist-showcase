@@ -7,19 +7,10 @@ import { useLanguage, type DictKey } from "@/lib/i18n";
 import { useSiteImage } from "@/lib/site-images";
 import { usePoems } from "@/lib/site-items";
 import { poetryLangs } from "@/lib/site-data";
+import { langFromMatches, pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/poetry")({
-  head: () => ({
-    meta: [
-      { title: "Poetry — Moshe Ariel Ganelin" },
-      { name: "description", content: "Poems by Moshe Ariel Ganelin in Russian, English, Spanish and Portuguese." },
-      { property: "og:title", content: "Poetry — Moshe Ariel Ganelin" },
-      { property: "og:description", content: "Poems in Russian, English, Spanish and Portuguese." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [{ rel: "canonical", href: "https://moshearielganelin.com/poetry" }],
-  }),
+  head: ({ matches }) => pageHead("poetry", "/poetry", langFromMatches(matches)),
   component: PoetryPage,
 });
 

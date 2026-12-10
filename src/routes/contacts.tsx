@@ -5,19 +5,10 @@ import { PageShell } from "@/components/site/PageShell";
 import { Reveal } from "@/components/site/Reveal";
 import { useLanguage, type DictKey } from "@/lib/i18n";
 import { useContacts, useSocialLinks } from "@/lib/site-items";
+import { langFromMatches, pageHead, personLd } from "@/lib/seo";
 
 export const Route = createFileRoute("/contacts")({
-  head: () => ({
-    meta: [
-      { title: "Contact — Moshe Ariel Ganelin" },
-      { name: "description", content: "Contact for concert bookings, press and collaborations with Moshe Ariel Ganelin." },
-      { property: "og:title", content: "Contact — Moshe Ariel Ganelin" },
-      { property: "og:description", content: "Contact for concert bookings, press and collaborations." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [{ rel: "canonical", href: "https://moshearielganelin.com/contacts" }],
-  }),
+  head: ({ matches }) => pageHead("contacts", "/contacts", langFromMatches(matches), { jsonLd: [{ "@type": "ContactPage", about: personLd }] }),
   component: ContactsPage,
 });
 

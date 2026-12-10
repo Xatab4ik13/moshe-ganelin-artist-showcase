@@ -9,19 +9,10 @@ import { haptic } from "@/lib/haptics";
 import { useLanguage } from "@/lib/i18n";
 import { useSiteImages } from "@/lib/site-images";
 import { usePhotos } from "@/lib/site-items";
+import { langFromMatches, pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/gallery")({
-  head: () => ({
-    meta: [
-      { title: "Gallery — Moshe Ariel Ganelin" },
-      { name: "description", content: "Photographs of Moshe Ariel Ganelin: concerts, rehearsals, organs and halls." },
-      { property: "og:title", content: "Gallery — Moshe Ariel Ganelin" },
-      { property: "og:description", content: "Photographs: concerts, rehearsals, organs and halls." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [{ rel: "canonical", href: "https://moshearielganelin.com/gallery" }],
-  }),
+  head: ({ matches }) => pageHead("gallery", "/gallery", langFromMatches(matches)),
   component: GalleryPage,
 });
 
