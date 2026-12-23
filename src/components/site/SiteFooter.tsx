@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 
-import pinkByteCredit from "@/assets/pinkbyte-on-dark.svg.asset.json";
 import { useLanguage } from "@/lib/i18n";
 import { useContacts, useSocialLinks } from "@/lib/site-items";
 import { LogoText } from "./LogoText";
@@ -71,7 +70,7 @@ export function SiteFooter() {
             className="inline-block opacity-70 transition-opacity hover:opacity-100"
           >
             <img
-              src={pinkByteCredit.url}
+              src="/media/pinkbyte-on-dark.svg"
               alt="Разработано в Pink Byte"
               width={144}
               height={44}
