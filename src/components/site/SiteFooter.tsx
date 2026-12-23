@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
+import pinkByteCredit from "@/assets/pinkbyte-on-dark.svg.asset.json";
 import { useLanguage } from "@/lib/i18n";
 import { useContacts, useSocialLinks } from "@/lib/site-items";
 import { LogoText } from "./LogoText";
@@ -60,7 +61,25 @@ export function SiteFooter() {
           <LogoText variant="brass" className="w-[min(40vw,150px)] md:w-[min(14vw,180px)]" />
         </Link>
 
-        <p className="mt-8 text-sm text-background/50">© 2026 Moshe Ariel Ganelin</p>
+        <div className="mt-8 flex flex-col items-start gap-6 sm:flex-row sm:items-end sm:justify-between">
+          <p className="text-sm text-background/50">© 2026 Moshe Ariel Ganelin</p>
+          <a
+            href="https://pinkbyte.pro/"
+            target="_blank"
+            rel="noopener"
+            aria-label="Разработано в Pink Byte"
+            className="inline-block opacity-70 transition-opacity hover:opacity-100"
+          >
+            <img
+              src={pinkByteCredit.url}
+              alt="Разработано в Pink Byte"
+              width={144}
+              height={44}
+              loading="lazy"
+              className="block h-11 w-36"
+            />
+          </a>
+        </div>
       </div>
     </footer>
   );
